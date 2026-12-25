@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#2563EB">
+  <title>PathoMaster v3.0 — Patologik Anatomiya Platformasi</title>
+
+  <!-- Tashqi kutubxonalar (Supabase + Three.js + GLTFLoader — takrorlanmasdan 1 marta) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+
+  <!-- Dizayn uslublari (1, 8, 9, 10-bosqichlar tartibi) -->
+  <link rel="stylesheet" href="styles/theme.css">
+  <link rel="stylesheet" href="styles/layout.css">
+  <link rel="stylesheet" href="styles/relax.css">
+  <link rel="stylesheet" href="styles/chat-ai.css">
+  <link rel="stylesheet" href="styles/admin.css">
+</head>
+<body>
+
+<div class="app-shell" id="app-shell">
+  <!-- Global Toast bildirishnoma -->
+  <div class="pm-toast" id="pm-toast"></div>
+
+  <!-- ==================== 1. SPLASH SCREEN ==================== -->
+  <div id="splash-screen">
+    <div style="width:100%; display:flex; justify-content:flex-end;">
+      <button class="chip-btn" onclick="PM_AUTH.skipSplash()">O‘tkazish →</button>
+    </div>
+
+    <div class="splash-center">
+      <div class="splash-logo-wrap" id="splash-logo-slot"></div>
+      <div class="splash-brand" id="splash-brand-name">PathoMaster</div>
+      <div class="splash-sub" id="splash-brand-tagline">Patologik anatomiya raqamli ta’lim ekotizimi</div>
+    </div>
+
+    <div class="splash-dept">
+      <div class="uni" id="splash-uni-name">Samarqand davlat tibbiyot universiteti</div>
+      <div class="chair" id="splash-dept-name">Patologik anatomiya kafedrasi</div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. KIRISH / RO'YXATDAN O'TISH ==================== -->
+  <div id="auth-screen" class="screen">
+    <div class="top-bar" style="padding:16px 18px 0;">
+      <button class="chip-btn" onclick="PM_AUTH.replaySplash()">↺ Bosh ekran</button>
+      <button class="chip-btn" onclick="PM_APP.cycleTheme()" id="auth-theme-btn">🌓 Mavzu</button>
+    </div>
+
+    <div style="padding:10px 18px 28px; flex:1; display:flex; flex-direction:column; justify-content:center;">
+      <div class="card" style="padding:22px 18px;">
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px;">
+          <div id="auth-logo-slot"></div>
+          <div>
+            <h2 id="auth-heading" style="font-size:19px; font-weight:900;">Tizimga kirish</h2>
+            <p id="auth-sub" style="font-size:12px; color:var(--muted);">Bir marta kiring — qurilma sizni eslab qoladi</p>
+          </div>
+        </div>
+
+        <div class="seg-tabs" id="auth-seg-tabs">
+          <div class="seg-tab active" id="tab-login" onclick="PM_AUTH.switchMode('login')">Kirish</div>
+          <div class="seg-tab" id="tab-reg" onclick="PM_AUTH.switchMode('reg')">Ro‘yxatdan o‘tish</div>
+        </div>
+
+        <!-- KIRISH FORMI -->
+        <div id="form-login">
+          <div class="inp-group">
+            <label>Nikneym yoki Xodim logini</label>
+            <input type="text" id="log-nick" autocapitalize="none" autocorrect="off" placeholder="Masalan: Dr_Dilmurod">
+          </div>
+          <div class="inp-group">
+            <label>Parol</label>
+            <input type="password" id="log-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter') PM_AUTH.submit('login')">
+          </div>
+          <div id="staff-login-hint" style="display:none; font-size:11.5px; color:var(--muted); background:var(--card-soft); padding:9px 11px; border-radius:12px; margin-bottom:12px; border:1px solid var(--border);">
+            🛡️ <b>Xodimlar uchun demo loginlar:</b> <code>super</code>, <code>mudir</code>, <code>nazorat</code>, <code>admin</code>, <code>ustoz</code> • Parol: <code>samdtu2026</code>
+          </div>
+          <button class="btn-gradient" onclick="PM_AUTH.submit('login')">Kirish →</button>
+        </div>
+
+        <!-- RO'YXATDAN O'TISH FORMI (TALABA) -->
+        <div id="form-reg" style="display:none;">
+          <div class="inp-group">
+            <label>Asl Ism-Familiya <span class="hint-pill">Faqat ustoz ko‘radi</span></label>
+            <input type="text" id="reg-fullname" placeholder="Xamroqulov Dilmurod">
+          </div>
+          <div class="inp-group">
+            <label>Nikneym <span class="hint-pill">Reyting va Chatda</span></label>
+            <input type="text" id="reg-nick" autocapitalize="none" autocorrect="off" placeholder="Dr_Dilmurod">
+          </div>
+          <div class="inp-group">
+            <label>Fakultet</label>
+            <select id="reg-fac"></select>
+          </div>
+          <div class="grid-2">
+            <div class="inp-group">
+              <label>Kurs</label>
+              <select id="reg-course">
+                <option value="1">1-kurs</option>
+                <option value="2" selected>2-kurs</option>
+                <option value="3">3-kurs</option>
+                <option value="4">4-kurs</option>
+                <option value="5">5-kurs</option>
+                <option value="6">6-kurs</option>
+              </select>
+            </div>
+            <div class="inp-group">
+              <label>Guruh (raqam)</label>
+              <input type="text" id="reg-group" inputmode="numeric" maxlength="4" placeholder="210" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+            </div>
+          </div>
+          <div class="inp-group">
+            <label>Parol yarating</label>
+            <input type="password" id="reg-pass" placeholder="Kamida 6 ta belgi">
+          </div>
+          <button class="btn-gradient" onclick="PM_AUTH.submit('reg')">Saqlash va boshlash →</button>
+        </div>
+      </div>
+
+      <div style="text-align:center; margin-top:16px; font-size:12.5px; color:var(--muted);">
+        Kafedra o‘qituvchisi yoki adminmisiz?
+        <button id="staff-toggle-btn" onclick="PM_AUTH.toggleStaffMode()" style="background:none; border:none; color:var(--primary); font-weight:800; cursor:pointer; font-size:12.5px;">
+          Xodim sifatida kirish
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 3. ASOSIY ILOVA ==================== -->
+  <div id="main-app">
+    <!-- 5 ta asosiy bo'lim konteyneri -->
+    <div class="tab-view active" id="view-home"></div>
+    <div class="tab-view" id="view-topics"></div>
+    <div class="tab-view" id="view-atlas"></div>
+    <div class="tab-view" id="view-chat"></div>
+    <div class="tab-view" id="view-profile"></div>
+
+    <!-- Suzuvchi AI va Dam olish tugmasi -->
+    <button class="floating-orb" id="floating-orb" onclick="PM_APP.onOrbClick()" title="AI va Dam olish">✨</button>
+
+    <!-- Pastki 5-tabli menyu -->
+    <nav class="bottom-nav" id="bottom-nav">
+      <div class="nav-item active" data-tab="home" onclick="PM_APP.switchTab('home')">
+        <span class="n-ico">🏠</span><span>Asosiy</span>
+      </div>
+      <div class="nav-item" data-tab="topics" onclick="PM_APP.switchTab('topics')">
+        <span class="n-ico">📚</span><span>Mavzular</span>
+      </div>
+      <div class="nav-item" data-tab="atlas" onclick="PM_APP.switchTab('atlas')">
+        <span class="n-ico">🔬</span><span>Atlas</span>
+      </div>
+      <div class="nav-item" data-tab="chat" onclick="PM_APP.switchTab('chat')">
+        <span class="badge" id="nav-chat-badge" style="display:none;">0</span>
+        <span class="n-ico">💬</span><span>Chat</span>
+      </div>
+      <div class="nav-item" data-tab="profile" onclick="PM_APP.switchTab('profile')">
+        <span class="n-ico">👤</span><span>Profil</span>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Global dinamik Overlay va Modal konteynerlari -->
+  <div id="pm-overlays-root"></div>
+  <div id="pm-modals-root"></div>
+</div>
+
+<!-- ==================== 1-BOSQICH: Konfiguratsiya, Rollar, Supabase va Auth ==================== -->
+<script src="config/app-config.js"></script>
+<script src="config/roles.js"></script>
+<script src="config/supabase-client.js"></script>
+<script src="js/01-auth.js"></script>
+
+<!-- ==================== 2-BOSQICH: Bosh sahifa, Profil, Baholar va PRO to'lov ==================== -->
+<script src="js/02-home.js"></script>
+<script src="js/11-profile-grades.js"></script>
+
+<!-- ==================== 3-BOSQICH: Mavzular, Vaziyatli masalalar va Admin konstruktori ==================== -->
+<script src="js/03-topics.js"></script>
+<script src="js/03-topics-cases.js"></script>
+<script src="js/03-topics-admin-tools.js"></script>
+
+<!-- ==================== 4-BOSQICH: Testlar, Imtihon simulyatori, Xatolar ombori va Bank ==================== -->
+<script src="js/04-quiz-errors.js"></script>
+<script src="js/04-quiz-exam.js"></script>
+<script src="js/04-quiz-mistakes.js"></script>
+<script src="js/04-quiz-bank-tools.js"></script>
+
+<!-- ==================== 5-BOSQICH: 3D Atlas, Modellar, Tana Anatomiyasi va Taqqoslash ==================== -->
+<script src="js/05-atlas-3d-body.js"></script>
+<script src="js/05-atlas-3d-models.js"></script>
+<script src="js/05-atlas-3d-anatomy.js"></script>
+<script src="js/05-atlas-3d-compare.js"></script>
+
+<!-- ==================== 6-BOSQICH: Mikroskopiya va Patologiya Laboratoriyasi ==================== -->
+<script src="js/06-microscope-lab.js"></script>
+<script src="js/06-micro-norma-patho.js"></script>
+<script src="js/06-micro-stains.js"></script>
+<script src="js/06-micro-macro-trainer.js"></script>
+
+<!-- ==================== 7-BOSQICH: Video darslar, PathoShorts + AI Reels Ruletka va Kutubxona ==================== -->
+<script src="js/07-video-library.js"></script>
+<script src="js/07-video-shorts.js"></script>
+<script src="js/07-library.js"></script>
+
+<!-- ==================== 8-BOSQICH: Terminologiya, Tibbiy O'yinlar va Dam olish paneli ==================== -->
+<script src="js/08-terms.js"></script>
+<script src="js/08-games.js"></script>
+<script src="js/10-relax.js"></script>
+
+<!-- ==================== 9-BOSQICH: Chat Ekotizimi, PathoAI va Suzuvchi Orb ==================== -->
+<script src="js/09-chat-data.js"></script>
+<script src="js/09-chat-rooms.js"></script>
+<script src="js/09-chat-ai.js"></script>
+
+<!-- ==================== 10-BOSQICH: 5 pog'onali RBAC Admin Paneli ==================== -->
+<script src="js/12-admin-core.js"></script>
+<script src="js/12-admin-org.js"></script>
+<script src="js/12-admin-pro-pay.js"></script>
+<script src="js/12-admin-journal.js"></script>
+<script src="js/12-admin-system.js"></script>
+</body>
+</html>
