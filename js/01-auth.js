@@ -1,12 +1,12 @@
 /* ==========================================================================
-   PathoMaster v3.0 — Core App Shell, Auth & Session Manager
+   PathoMaster v3.0 — Core App Shell, Auth & Session Manager (Fixed v3.1)
    Fayl: js/01-auth.js
    ========================================================================== */
 
 window.PM_STATE = {
-  user: null,          // { id, fullName, nick, role, facId, facName, course, groupNum, isPro, xp, streak, avatarData }
-  theme: "light",      // 'light' | 'dark' | 'sepia'
-  lang: "uz",          // 'uz' | 'ru' | 'en'
+  user: null,
+  theme: "light",
+  lang: "uz",
   activeTab: "home",
   examModeActive: false
 };
@@ -20,11 +20,30 @@ window.PM_APP = {
 
     const savedUser = PM_DB.loadLocal("user", null);
     if (savedUser) {
-      window.PM_STATE.user = savedUser;
+      window.PM_STATE.user = this.normalizeUser(savedUser);
+      window.PM_STATE.isPro = !!window.PM_STATE.user.isPro;
     }
 
     PM_AUTH.populateFaculties();
     PM_AUTH.startSplash();
+  },
+
+  normalizeUser(u) {
+    if (!u) return null;
+    return Object.assign({}, u, {
+      faculty: u.faculty || u.facName || "Stomatologiya",
+      facName: u.facName || u.faculty || "Stomatologiya",
+      group: String(u.group || u.groupNum || "210"),
+      groupNum: String(u.groupNum || u.group || "210"),
+      course: String(u.course || "2"),
+      isStaff: u.role && u.role !== "student"
+    });
+  },
+
+  emit(eventName, detail) {
+    const payload = { detail: detail || {} };
+    try { window.dispatchEvent(new CustomEvent(eventName, payload)); } catch (e) {}
+    try { document.dispatchEvent(new CustomEvent(eventName, payload)); } catch (e) {}
   },
 
   applyBranding() {
@@ -47,6 +66,7 @@ window.PM_APP = {
     document.body.classList.remove("dark", "sepia");
     if (saved === "dark") document.body.classList.add("dark");
     if (saved === "sepia") document.body.classList.add("sepia");
+    document.documentElement.setAttribute("data-theme", saved === "dark" ? "dark" : "light");
   },
 
   cycleTheme() {
@@ -57,6 +77,10 @@ window.PM_APP = {
     this.loadTheme();
     const names = { light: "☀️ Yorug‘ rejim", dark: "🌙 Tungi rejim", sepia: "📖 O‘qish rejimi (Sepia)" };
     this.toast(names[next]);
+  },
+
+  toggleTheme() {
+    this.cycleTheme();
   },
 
   toast(msg) {
@@ -77,54 +101,31 @@ window.PM_APP = {
     const target = document.getElementById("view-" + tabId);
     if (target) target.classList.add("active");
 
-    window.dispatchEvent(new CustomEvent("pm:tabChanged", { detail: { tab: tabId } }));
+    this.emit("pm:tabChanged", { tab: tabId });
   },
 
   setExamMode(active) {
     window.PM_STATE.examModeActive = !!active;
     const orb = document.getElementById("floating-orb");
     if (orb) orb.classList.toggle("hidden-in-exam", !!active);
+    this.emit("pm:examModeChanged", { active: !!active });
   },
 
   onOrbClick() {
     if (window.PM_STATE.examModeActive) {
-      return this.toast("🔒 Imtihon rejimida AI va Dam olish yopiq!");
+      return this.toast("🔒 Imtihon rejimida AI yopiq! Faqat Dam olish ochiq.");
     }
-    if (typeof window.openOrbMenuV3 === "function") {
-      window.openOrbMenuV3();
+    const pm9Orb = document.getElementById("pm9-orb-btn");
+    if (pm9Orb) {
+      pm9Orb.click();
+      return;
+    }
+    if (window.PM_CHAT_AI && typeof window.PM_CHAT_AI.openAI === "function") {
+      window.PM_CHAT_AI.openAI();
+    } else if (window.PM_RELAX && typeof window.PM_RELAX.open === "function") {
+      window.PM_RELAX.open();
     } else {
-      this.toast("✨ AI va Dam olish menyusi 8–9 bosqichlarda ulanadi!");
-    }
-  },
-
-  renderDefaultPlaceholders() {
-    const u = window.PM_STATE.user;
-    if (!u) return;
-    const roleLabel = window.PM_ROLE_LABELS[u.role] || "Foydalanuvchi";
-    const home = document.getElementById("view-home");
-    if (home && !home.dataset.renderedByStage2) {
-      home.innerHTML = `
-        <div class="top-bar">
-          <div class="top-group">
-            ${window.getBrandLogoHTML(34)}
-            <b style="font-size:16px;">${window.PM_BRAND.appName}</b>
-          </div>
-          <div class="top-group">
-            <span class="mode-badge ${u.isPro ? 'pro' : 'free'}">${u.isPro ? '👑 PRO' : '⚡ ODDIY'}</span>
-            <button class="icon-btn" onclick="PM_APP.cycleTheme()" title="Mavzu">🌓</button>
-          </div>
-        </div>
-        <div class="card">
-          <h3 style="font-size:17px; font-weight:900; margin-bottom:4px;">Xush kelibsiz, ${u.nick}!</h3>
-          <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">
-            Lavozim: <b>${roleLabel}</b> • ${u.facName || 'Kafedra'} ${u.course ? '• ' + u.course + '-kurs • ' + u.groupNum + '-guruh' : ''}
-          </p>
-          <div style="font-size:12px; padding:10px 12px; border-radius:14px; background:var(--emerald-soft); color:var(--emerald); font-weight:800; margin-bottom:12px;">
-            ✅ 1-bosqich (Asosiy karkas, Rollar, Dizayn va Kirish) muvaffaqiyatli ishlayapti!
-          </div>
-          <button class="btn-outline" style="color:var(--danger); border-color:var(--danger-soft);" onclick="PM_AUTH.logout()">🚪 Hisobdan chiqish</button>
-        </div>
-      `;
+      this.toast("✨ PathoAI va Dam olish tayyorlanmoqda...");
     }
   }
 };
@@ -134,17 +135,27 @@ window.PM_AUTH = {
   isStaffMode: false,
   splashTimer: null,
 
-  // Demo xodimlar ro'yxati (10-bosqichda Kuchaytirilgan Admin paneldan boshqariladi)
   demoStaff: {
-    super:   { fullName: "Super Admin",           role: "super_admin" },
-    mudir:   { fullName: "Prof. Kafedra Mudiri",  role: "dept_head" },
-    nazorat: { fullName: "Nazoratchi Admin",      role: "monitor_admin" },
-    admin:   { fullName: "Kuchaytirilgan Admin",  role: "enhanced_admin" },
-    ustoz:   { fullName: "Dots. A. Karimov",      role: "teacher" }
+    super:   { fullName: "Super Admin",          role: "super_admin" },
+    mudir:   { fullName: "Prof. Kafedra Mudiri", role: "dept_head" },
+    nazorat: { fullName: "Nazoratchi Admin",     role: "supervisor_admin" },
+    admin:   { fullName: "Kuchaytirilgan Admin", role: "enhanced_admin" },
+    ustoz:   { fullName: "Dots. A. Karimov",     role: "teacher" }
+  },
+
+  getUser() {
+    return window.PM_STATE.user;
+  },
+
+  saveUser(u) {
+    if (!u) return;
+    window.PM_STATE.user = PM_APP.normalizeUser(u);
+    window.PM_STATE.isPro = !!window.PM_STATE.user.isPro;
+    PM_DB.saveLocal("user", window.PM_STATE.user);
   },
 
   startSplash() {
-    this.splashTimer = setTimeout(() => this.skipSplash(), 1500);
+    this.splashTimer = setTimeout(() => this.skipSplash(), 1200);
   },
 
   skipSplash() {
@@ -152,7 +163,7 @@ window.PM_AUTH = {
     const sp = document.getElementById("splash-screen");
     if (sp) sp.classList.add("hide");
     if (window.PM_STATE.user) {
-      this.enterMainApp();
+      this.enterMainApp(false);
     } else {
       document.getElementById("auth-screen").classList.add("active");
     }
@@ -205,21 +216,23 @@ window.PM_AUTH = {
       }
 
       const facObj = window.getFaculties().find(f => f.id === facId) || { id: facId, name: "Stomatologiya" };
-      const user = {
+      const user = PM_APP.normalizeUser({
         id: "u_" + Date.now().toString(36),
         fullName,
         nick,
         role: window.PM_ROLES.STUDENT,
         facId: facObj.id,
         facName: facObj.name,
+        faculty: facObj.name,
         course,
         groupNum,
+        group: groupNum,
         isPro: false,
         xp: 0,
         streak: 1,
         avatarData: ""
-      };
-      this.saveAndEnter(user);
+      });
+      this.saveAndEnter(user, true);
       PM_APP.toast("✅ Ro‘yxatdan o‘tish muvaffaqiyatli!");
     } else {
       const login = document.getElementById("log-nick").value.trim();
@@ -231,57 +244,80 @@ window.PM_AUTH = {
         if (!staff || pass !== "samdtu2026") {
           return PM_APP.toast("❌ Xodim logini yoki paroli noto‘g‘ri!");
         }
-        const user = {
+        const user = PM_APP.normalizeUser({
           id: "st_" + login.toLowerCase(),
+          login: login.toLowerCase(),
           fullName: staff.fullName,
           nick: staff.fullName,
           role: staff.role,
           facId: "all",
           facName: window.PM_BRAND.departmentName,
+          faculty: window.PM_BRAND.departmentName,
           isPro: true,
           xp: 0,
           streak: 1,
           avatarData: ""
-        };
-        this.saveAndEnter(user);
-        PM_APP.toast(`🛡️ ${window.PM_ROLE_LABELS[staff.role]} sifatida kirildi!`);
+        });
+        this.saveAndEnter(user, true);
+        PM_APP.toast(`🛡️ ${window.PM_ROLE_LABELS[staff.role] || staff.role} sifatida kirildi!`);
       } else {
-        const user = {
+        const user = PM_APP.normalizeUser({
           id: "u_" + Date.now().toString(36),
           fullName: login,
           nick: login,
           role: window.PM_ROLES.STUDENT,
           facId: "stom",
           facName: "Stomatologiya",
+          faculty: "Stomatologiya",
           course: "2",
           groupNum: "210",
+          group: "210",
           isPro: false,
           xp: 0,
           streak: 1,
           avatarData: ""
-        };
-        this.saveAndEnter(user);
+        });
+        this.saveAndEnter(user, true);
         PM_APP.toast("✅ Tizimga kirildi!");
       }
     }
   },
 
-  saveAndEnter(user) {
-    window.PM_STATE.user = user;
-    PM_DB.saveLocal("user", user);
-    this.enterMainApp();
+  saveAndEnter(user, freshLogin) {
+    this.saveUser(user);
+    this.enterMainApp(freshLogin);
   },
 
-  enterMainApp() {
+  enterMainApp(freshLogin) {
     document.getElementById("auth-screen").classList.remove("active");
     document.getElementById("main-app").classList.add("active");
-    PM_APP.renderDefaultPlaceholders();
-    window.dispatchEvent(new CustomEvent("pm:ready", { detail: window.PM_STATE }));
+
+    // Eski ikkilangan orb tugmasini yashirish (9.3-dagi yangi orb ishlaydi)
+    const oldOrb = document.getElementById("floating-orb");
+    if (oldOrb && document.getElementById("pm9-orb-root")) {
+      oldOrb.style.display = "none";
+    }
+
+    // Barcha modullarga (window + document) ready signalini yuborish
+    PM_APP.emit("pm:ready", window.PM_STATE);
+    PM_APP.emit("pm:userChanged", { user: window.PM_STATE.user });
+
+    // Home va Profilni kafolatli render qilish
+    if (window.PM_HOME && typeof window.PM_HOME.init === "function") window.PM_HOME.init();
+    if (window.PM_PROFILE && typeof window.PM_PROFILE.init === "function") window.PM_PROFILE.init();
+
+    // Xodim sifatida kirganda Admin Kabinetini avtomatik ochish
+    const u = window.PM_STATE.user;
+    if (freshLogin && u && u.role && u.role !== "student" && window.PM_ADMIN && typeof window.PM_ADMIN.open === "function") {
+      setTimeout(() => window.PM_ADMIN.open("overview"), 250);
+    }
   },
 
   logout() {
     localStorage.removeItem(window.PM_CONFIG.storagePrefix + "user");
     window.PM_STATE.user = null;
+    window.PM_STATE.isPro = false;
+    if (window.PM_ADMIN && typeof window.PM_ADMIN.close === "function") window.PM_ADMIN.close();
     document.getElementById("main-app").classList.remove("active");
     document.getElementById("auth-screen").classList.add("active");
     PM_APP.toast("🚪 Hisobdan chiqildi");

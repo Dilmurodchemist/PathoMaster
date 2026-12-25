@@ -1,9 +1,6 @@
 /**
- * PathoMaster v3.0 — 2.1-bosqich: Bosh sahifa (Home) moduli
- * Fayl manzili (GitHub): js/02-home.js
- * Bog'liqliklar: PM_CONFIG, PM_BRAND, PM_ROLES, PM_DB, PM_STATE, PM_APP, PM_AUTH
- * Konteyner: #view-home | Modallar: #pm-modals-root
- * Hodisalar: pm:ready, pm:tabChanged
+ * PathoMaster v3.0 — 2.1-bosqich: Bosh sahifa (Home) moduli (Fixed v3.1)
+ * Fayl: js/02-home.js
  */
 
 (function (global) {
@@ -15,8 +12,7 @@
       tag: "📢 KAFEDRA E’LONI",
       title: "Patologik anatomiya fanidan yangi semestr boshlandi",
       desc: "Barcha mavzular, vaziyatli masalalar va 3D maketlar bosqichma-bosqich kafedra adminlari tomonidan yuklab boriladi.",
-      fullText:
-        "Hurmatli talabalar! Yangi o‘quv semestrida PathoMaster v3.0 platformasi orqali nazariy ma’ruzalar, 3D preparatlar, virtual mikroskop va testlardan foydalanishingiz mumkin. Har bir mavzuni 70%+ natija bilan topshirish keyingi bosqichni ochadi.",
+      fullText: "Hurmatli talabalar! Yangi o‘quv semestrida PathoMaster v3.0 platformasi orqali nazariy ma’ruzalar, 3D preparatlar, virtual mikroskop va testlardan foydalanishingiz mumkin.",
       date: "Bugun",
       bg: "linear-gradient(135deg, #1E3A8A 0%, #2563EB 55%, #06B6D4 100%)"
     },
@@ -25,8 +21,7 @@
       tag: "🔬 3D ATLAS & MIKROSKOP",
       title: "Sog‘lom va Patologik 3D solishtirish tizimi",
       desc: "Endi sog‘lom a’zo va patologik o‘zgarishni yonma-yon 3D holatda aylantirib tahlil qilishingiz mumkin.",
-      fullText:
-        "Kafedra o‘qituvchilari va kontent adminlari tomonidan yuklangan 3D maketlar hamda mikropreparatlar orqali morfologik farqlarni vizual tarzda o‘rganing.",
+      fullText: "Kafedra o‘qituvchilari va kontent adminlari tomonidan yuklangan 3D maketlar hamda mikropreparatlar orqali morfologik farqlarni vizual tarzda o‘rganing.",
       date: "Kecha",
       bg: "linear-gradient(135deg, #4C1D95 0%, #7C3AED 58%, #EC4899 100%)"
     },
@@ -35,8 +30,7 @@
       tag: "📊 DINAMIK BAHOLASH",
       title: "Fakultetingizga mos baholash nazorati",
       desc: "Joriy, oraliq va yakuniy nazorat foizlari fakultet hamda semestr qoidalariga qarab avtomatik hisoblanadi.",
-      fullText:
-        "Profil bo‘limidagi «Baholar va Nazorat» oynasida o‘z fakultetingiz va semestringiz uchun belgilangan rasmiy mezonlar asosida reyting prognozini kuzatib boring.",
+      fullText: "Profil bo‘limidagi «Baholar va Nazorat» oynasida o‘z fakultetingiz va semestringiz uchun belgilangan rasmiy mezonlar asosida reyting prognozini kuzatib boring.",
       date: "Kafedra",
       bg: "linear-gradient(135deg, #065F46 0%, #059669 58%, #10B981 100%)"
     }
@@ -53,62 +47,53 @@
     news: NEWS_FALLBACK.slice(),
     newsIdx: 0,
     newsTimer: null,
-    rankFilter: "all", // 'all' | 'course' | 'group'
+    rankFilter: "all",
     rankList: [],
     initialized: false
   };
 
-  /* ==================== YORDAMCHI FUNKSIYALAR ==================== */
-
   function getUser() {
     const st = global.PM_STATE || {};
     const u = st.user || st.profile || st || {};
+    const mistakesCnt = (global.PM_QUIZ && typeof global.PM_QUIZ.getMistakesCount === "function")
+      ? global.PM_QUIZ.getMistakesCount()
+      : (Array.isArray(u.mistakes) ? u.mistakes.length : (u.mistakesCount || 0));
+
     return {
       fullName: u.fullName || u.full_name || "Talaba",
       nick: u.nick || u.nickname || "Dr_Talaba",
-      faculty: u.faculty || u.fac || "Stomatologiya",
+      faculty: u.faculty || u.facName || u.fac || "Stomatologiya",
       course: String(u.course || "2"),
       group: String(u.group || u.groupNum || u.group_num || "210"),
-      xp: typeof u.xp === "number" ? u.xp : 120,
+      xp: typeof u.xp === "number" ? u.xp : (typeof st.xp === "number" ? st.xp : 120),
       streak: typeof u.streak === "number" ? u.streak : 5,
-      isPro: Boolean(u.isPro || u.is_pro),
+      isPro: Boolean(u.isPro || u.is_pro || st.isPro),
       role: u.role || "student",
       avatar: u.avatar || u.avatarData || "",
       nbCount: typeof u.nbCount === "number" ? u.nbCount : 0,
       nbLimit: typeof u.nbLimit === "number" ? u.nbLimit : 6,
-      mistakesCount: Array.isArray(u.mistakes) ? u.mistakes.length : (u.mistakesCount || 0)
+      mistakesCount: mistakesCnt
     };
   }
 
   function isStaffUser(user) {
-    if (global.PM_ROLES && typeof global.PM_ROLES.isStaff === "function") {
-      return global.PM_ROLES.isStaff(user.role);
-    }
-    return ["super_admin", "dept_head", "supervisor_admin", "enhanced_admin", "teacher"].includes(user.role);
+    return ["super_admin", "dept_head", "supervisor_admin", "monitor_admin", "enhanced_admin", "teacher"].includes(user.role);
   }
 
   function toast(msg) {
-    if (global.PM_APP && typeof global.PM_APP.toast === "function") {
-      global.PM_APP.toast(msg);
-    } else if (typeof global.showToast === "function") {
-      global.showToast(msg);
-    } else {
-      console.log("[PathoMaster]", msg);
-    }
+    if (global.PM_APP && typeof global.PM_APP.toast === "function") global.PM_APP.toast(msg);
   }
 
   function navigateTab(tabName) {
     if (global.PM_APP && typeof global.PM_APP.switchTab === "function") {
       global.PM_APP.switchTab(tabName);
-    } else {
-      document.dispatchEvent(new CustomEvent("pm:tabChanged", { detail: { tab: tabName } }));
     }
   }
 
   function escapeHtml(str) {
-    return String(str || "").replace(/[&<>"']/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-    });
+    return String(str || "").replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
   }
 
   function injectHomeStyles() {
@@ -170,85 +155,10 @@
     document.head.appendChild(style);
   }
 
-  /* ==================== SUPABASE MA'LUMOTLARINI YUKLASH ==================== */
-
-  async function fetchCloudNews() {
-    try {
-      if (!global.PM_DB || !global.PM_DB.client) return;
-      const { data, error } = await global.PM_DB.client
-        .from("news")
-        .select("*")
-        .eq("is_published", true)
-        .order("created_at", { ascending: false })
-        .limit(6);
-      if (!error && Array.isArray(data) && data.length > 0) {
-        homeState.news = data.map(function (row, idx) {
-          return {
-            id: row.id || "db_" + idx,
-            tag: row.tag || "📢 KAFEDRA E’LONI",
-            title: row.title || "Yangilik",
-            desc: row.short_desc || row.desc || "",
-            fullText: row.full_text || row.desc || "",
-            date: row.created_at ? new Date(row.created_at).toLocaleDateString("uz-UZ") : "Bugun",
-            bg: row.gradient || NEWS_FALLBACK[idx % NEWS_FALLBACK.length].bg
-          };
-        });
-        homeState.newsIdx = 0;
-        renderNewsCardOnly();
-      }
-    } catch (e) {
-      // Oflayn yoki jadval hali yaratilmagan — demo yangiliklar qoladi
-    }
-  }
-
-  async function fetchCloudRanking() {
-    const user = getUser();
-    let list = DEMO_RANKING.slice();
-    try {
-      if (global.PM_DB && global.PM_DB.client) {
-        let q = global.PM_DB.client
-          .from("profiles")
-          .select("nickname, xp, course, group_num")
-          .order("xp", { ascending: false })
-          .limit(20);
-        if (homeState.rankFilter === "course") q = q.eq("course", user.course);
-        if (homeState.rankFilter === "group") q = q.eq("group_num", user.group);
-        const { data, error } = await q;
-        if (!error && Array.isArray(data) && data.length > 0) {
-          list = data.map(function (r) {
-            return {
-              nick: r.nickname || "Talaba",
-              xp: r.xp || 0,
-              badge: (r.xp || 0) >= 800 ? "Ekspert" : ((r.xp || 0) >= 400 ? "Bilimdon" : "Talaba"),
-              course: String(r.course || ""),
-              group: String(r.group_num || "")
-            };
-          });
-        }
-      }
-    } catch (e) {
-      // Zaxira lokal ro'yxat ishlaydi
-    }
-
-    if (homeState.rankFilter === "course") {
-      list = list.filter(function (x) { return x.course === user.course; });
-    } else if (homeState.rankFilter === "group") {
-      list = list.filter(function (x) { return x.group === user.group; });
-    }
-
-    if (!list.some(function (x) { return x.nick === user.nick; })) {
-      list.push({ nick: user.nick, xp: user.xp, badge: "Siz", isMe: true });
-    }
-    list.sort(function (a, b) { return b.xp - a.xp; });
-    homeState.rankList = list.slice(0, 6);
-    renderRankingRowsOnly();
-  }
-
-  /* ==================== RENDERING ==================== */
-
   function render() {
     const root = document.getElementById("view-home");
     if (!root) return;
+    root.dataset.renderedByStage2 = "1";
     injectHomeStyles();
 
     const user = getUser();
@@ -258,10 +168,9 @@
       : escapeHtml(user.nick.charAt(0).toUpperCase());
 
     const days = ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"];
-    const todayIdx = (new Date().getDay() + 6) % 7; // 0=Du .. 6=Ya
-    const weekHtml = days.map(function (d, i) {
-      let cls = "pm-h-dot";
-      let sym = d;
+    const todayIdx = (new Date().getDay() + 6) % 7;
+    const weekHtml = days.map((d, i) => {
+      let cls = "pm-h-dot", sym = d;
       if (i < todayIdx) { cls += " done"; sym = "✓"; }
       else if (i === todayIdx) { cls += " today"; sym = "★"; }
       else if (i === 6) { cls += " gift"; sym = "🎁"; }
@@ -274,16 +183,15 @@
           <button class="pm-h-pill ${user.isPro ? "pro" : ""}" onclick="PM_HOME.handleProClick()">
             ${user.isPro ? "👑 PRO" : "⚡ ODDIY"}
           </button>
-          ${staff ? `<button class="pm-h-pill admin" onclick="PM_HOME.openAdmin()">🛡️ Boshqaruv</button>` : ""}
+          ${staff ? `<button class="pm-h-pill admin" onclick="PM_HOME.openAdmin()">🛡️ Admin Kabineti</button>` : ""}
         </div>
         <div class="pm-home-right">
-          <div class="pm-h-pill" title="Kunlik seriya">🔥 ${user.streak}</div>
-          <div class="pm-h-pill" style="color:var(--primary,#2563EB);" title="Jami XP">💎 ${user.xp} XP</div>
-          <button class="pm-h-pill" onclick="PM_HOME.goTab('profile')" title="Sozlamalar">⚙️</button>
+          <div class="pm-h-pill">🔥 ${user.streak}</div>
+          <div class="pm-h-pill" style="color:var(--primary,#2563EB);">💎 ${user.xp} XP</div>
+          <button class="pm-h-pill" onclick="PM_APP.cycleTheme()" title="Mavzu">🌓</button>
         </div>
       </div>
 
-      <!-- SALOMLASHUV VA STREAK -->
       <div class="pm-h-card">
         <div class="pm-h-user-row">
           <div class="pm-h-user-id">
@@ -296,9 +204,7 @@
           <button class="pm-h-pill" style="color:var(--primary,#2563EB);" onclick="PM_HOME.openCalendar()">📅 Kalendar</button>
         </div>
 
-        <div class="pm-h-week" onclick="PM_HOME.openCalendar()" title="Davomat va dars jadvalini ko‘rish">
-          ${weekHtml}
-        </div>
+        <div class="pm-h-week" onclick="PM_HOME.openCalendar()">${weekHtml}</div>
 
         <div class="pm-h-banner" onclick="PM_HOME.openGrades()">
           <span>📊 Davomat: ${user.nbCount} / ${user.nbLimit} NB • Dinamik baholar</span>
@@ -306,28 +212,25 @@
         </div>
       </div>
 
-      <!-- ODDIY VS PRO TEZKOR KARTALAR -->
       <div class="pm-h-duo">
-        <div class="pm-h-mode" onclick="PM_HOME.goTab('topics')">
-          <div style="font-size:22px;">📘</div>
-          <h4>Mavzular</h4>
-          <p>Darslar, vaziyatli masalalar va testlar</p>
+        <div class="pm-h-mode" onclick="PM_HOME.openModule('shorts')">
+          <div style="font-size:22px;">🎬</div>
+          <h4>Video & Shorts</h4>
+          <p>Ustoz darslari va qisqa videolar</p>
         </div>
         <div class="pm-h-mode pro" onclick="PM_HOME.handleProClick()">
           <div style="font-size:22px;">👑</div>
           <h4>PathoMaster PRO</h4>
-          <p>${user.isPro ? "Barcha PRO qulayliklar faol" : "Konspekt, 3D va kengaytirilgan AI"}</p>
+          <p>${user.isPro ? "Barcha PRO qulayliklar faol" : "Konspekt, 3D va chuqur AI"}</p>
         </div>
       </div>
 
-      <!-- KAFEDRA YANGILIKLARI SLAYDERI -->
       <div class="pm-h-sec">
         <h3>Kafedra yangiliklari</h3>
         <span onclick="PM_HOME.nextNews()">Keyingi ›</span>
       </div>
       <div class="pm-h-news" id="pm-home-news-box"></div>
 
-      <!-- TEZKOR BO'LIMLAR -->
       <div class="pm-h-sec">
         <h3>Tezkor bo‘limlar</h3>
         <span>6 ta bo‘lim</span>
@@ -339,28 +242,27 @@
         </div>
         <div class="pm-h-qitem" onclick="PM_HOME.goTab('atlas')">
           <div class="pm-h-qico" style="background:rgba(6,182,212,0.14);">🔬</div>
-          <span class="lbl">3D & Mikroskop</span>
+          <span class="lbl">3D & Atlas</span>
         </div>
-        <div class="pm-h-qitem" onclick="PM_HOME.openModule('terminology')">
-          <div class="pm-h-qico" style="background:rgba(124,58,237,0.12);">🧬</div>
-          <span class="lbl">Terminologiya</span>
+        <div class="pm-h-qitem" onclick="PM_HOME.openModule('games')">
+          <div class="pm-h-qico" style="background:rgba(245,158,11,0.15);">🎮</div>
+          <span class="lbl">O‘yinlar</span>
         </div>
         <div class="pm-h-qitem" onclick="PM_HOME.openModule('library')">
           <div class="pm-h-qico" style="background:rgba(16,185,129,0.14);">📖</div>
           <span class="lbl">Kutubxona</span>
+        </div>
+        <div class="pm-h-qitem" onclick="PM_HOME.openModule('terms')">
+          <div class="pm-h-qico" style="background:rgba(124,58,237,0.12);">🧬</div>
+          <span class="lbl">Terminologiya</span>
         </div>
         <div class="pm-h-qitem" onclick="PM_HOME.openModule('mistakes')">
           ${user.mistakesCount > 0 ? `<span class="pm-h-qbadge">${user.mistakesCount}</span>` : ""}
           <div class="pm-h-qico" style="background:rgba(239,68,68,0.12);">🎯</div>
           <span class="lbl">Xatolar ombori</span>
         </div>
-        <div class="pm-h-qitem" onclick="PM_HOME.openGrades()">
-          <div class="pm-h-qico" style="background:rgba(245,158,11,0.15);">📊</div>
-          <span class="lbl">Baholar nazorati</span>
-        </div>
       </div>
 
-      <!-- TALABALAR REYTINGI -->
       <div class="pm-h-sec">
         <h3>Talabalar reytingi</h3>
         <span>TOP</span>
@@ -384,11 +286,11 @@
     const box = document.getElementById("pm-home-news-box");
     if (!box || !homeState.news.length) return;
     const item = homeState.news[homeState.newsIdx % homeState.news.length];
-    box.style.background = item.bg;
+    box.style.background = item.bg || item.gradient || NEWS_FALLBACK[0].bg;
 
-    const dotsHtml = homeState.news.map(function (_, i) {
-      return `<div class="pm-h-ndot ${i === homeState.newsIdx ? "active" : ""}" onclick="PM_HOME.setNews(${i})"></div>`;
-    }).join("");
+    const dotsHtml = homeState.news.map((_, i) =>
+      `<div class="pm-h-ndot ${i === homeState.newsIdx ? "active" : ""}" onclick="PM_HOME.setNews(${i})"></div>`
+    ).join("");
 
     box.innerHTML = `
       <div class="pm-h-news-tag">${escapeHtml(item.tag)}</div>
@@ -405,9 +307,13 @@
     const wrap = document.getElementById("pm-home-rank-list");
     if (!wrap) return;
     const user = getUser();
-    const list = homeState.rankList.length ? homeState.rankList : DEMO_RANKING;
+    let list = DEMO_RANKING.slice();
+    if (homeState.rankFilter === "course") list = list.filter(x => x.course === user.course);
+    else if (homeState.rankFilter === "group") list = list.filter(x => x.group === user.group);
+    if (!list.some(x => x.nick === user.nick)) list.push({ nick: user.nick, xp: user.xp, badge: "Siz", isMe: true });
+    list.sort((a, b) => b.xp - a.xp);
 
-    wrap.innerHTML = list.map(function (row, idx) {
+    wrap.innerHTML = list.slice(0, 6).map((row, idx) => {
       const isMe = row.isMe || row.nick === user.nick;
       const medal = idx === 0 ? "🥇" : (idx === 1 ? "🥈" : (idx === 2 ? "🥉" : String(idx + 1)));
       return `
@@ -425,7 +331,7 @@
 
   function startNewsAutoSlide() {
     if (homeState.newsTimer) clearInterval(homeState.newsTimer);
-    homeState.newsTimer = setInterval(function () {
+    homeState.newsTimer = setInterval(() => {
       const view = document.getElementById("view-home");
       if (view && view.classList.contains("active")) {
         homeState.newsIdx = (homeState.newsIdx + 1) % homeState.news.length;
@@ -434,130 +340,94 @@
     }, 6500);
   }
 
-  /* ==================== INTERAKTIV AMALLAR ==================== */
-
-  function setNews(idx) {
-    homeState.newsIdx = idx % homeState.news.length;
-    renderNewsCardOnly();
-  }
-
-  function nextNews() {
-    homeState.newsIdx = (homeState.newsIdx + 1) % homeState.news.length;
-    renderNewsCardOnly();
-  }
-
   function openNewsDetail(idx) {
     const item = homeState.news[idx];
     if (!item) return;
     const root = document.getElementById("pm-modals-root") || document.body;
-    const existing = document.getElementById("pm-news-detail-modal");
-    if (existing) existing.remove();
-
-    const modal = document.createElement("div");
-    modal.id = "pm-news-detail-modal";
-    modal.style.cssText =
-      "position:fixed;inset:0;z-index:900;background:rgba(15,23,42,0.58);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;";
-    modal.onclick = function () { modal.remove(); };
-    modal.innerHTML = `
-      <div onclick="event.stopPropagation()" style="width:100%;max-width:520px;background:var(--card,#fff);color:var(--text,#0f172a);border-radius:26px 26px 0 0;padding:20px;box-shadow:0 -12px 32px rgba(0,0,0,0.2);">
+    const old = document.getElementById("pm-news-detail-modal");
+    if (old) old.remove();
+    const m = document.createElement("div");
+    m.id = "pm-news-detail-modal";
+    m.style.cssText = "position:fixed;inset:0;z-index:900;background:rgba(15,23,42,0.58);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;";
+    m.onclick = () => m.remove();
+    m.innerHTML = `
+      <div onclick="event.stopPropagation()" style="width:100%;max-width:520px;background:var(--card,#fff);color:var(--text,#0f172a);border-radius:26px 26px 0 0;padding:20px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <span style="font-size:11.5px;font-weight:800;color:var(--primary,#2563EB);">${escapeHtml(item.tag)} • ${escapeHtml(item.date)}</span>
+          <span style="font-size:11.5px;font-weight:800;color:var(--primary,#2563EB);">${escapeHtml(item.tag)}</span>
           <button onclick="document.getElementById('pm-news-detail-modal').remove()" style="border:none;background:var(--card-soft,#f1f5f9);width:30px;height:30px;border-radius:50%;font-weight:900;cursor:pointer;">✕</button>
         </div>
         <h3 style="font-size:17px;font-weight:900;margin:0 0 10px;">${escapeHtml(item.title)}</h3>
         <p style="font-size:13.5px;line-height:1.55;color:var(--muted,#475569);margin:0 0 16px;">${escapeHtml(item.fullText || item.desc)}</p>
-        <button onclick="document.getElementById('pm-news-detail-modal').remove()" style="width:100%;padding:12px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--primary,#2563EB),var(--accent,#7C3AED));color:#fff;font-weight:800;cursor:pointer;">Tushunarli</button>
+        <button onclick="document.getElementById('pm-news-detail-modal').remove()" class="btn-gradient">Tushunarli</button>
       </div>
     `;
-    root.appendChild(modal);
+    root.appendChild(m);
   }
 
-  function switchRank(type) {
-    homeState.rankFilter = type;
-    render();
-    fetchCloudRanking();
-  }
-
-  function handleProClick() {
-    if (global.PM_PROFILE && typeof global.PM_PROFILE.openProModal === "function") {
-      global.PM_PROFILE.openProModal();
-    } else {
-      navigateTab("profile");
-      toast("👑 PRO obuna bo‘limi 2.2-qismda (Profil) to‘liq ochiladi");
+  function openModule(name) {
+    if (name === "games" && global.PM_TERMS_GAMES && typeof global.PM_TERMS_GAMES.openGames === "function") {
+      return global.PM_TERMS_GAMES.openGames();
+    }
+    if (name === "terms" && global.PM_TERMS_GAMES && typeof global.PM_TERMS_GAMES.openTerms === "function") {
+      return global.PM_TERMS_GAMES.openTerms();
+    }
+    if (name === "library" && global.PM_VIDEO_LIB && typeof global.PM_VIDEO_LIB.open === "function") {
+      return global.PM_VIDEO_LIB.open({ module: "library" });
+    }
+    if (name === "shorts" && global.PM_VIDEO_LIB && typeof global.PM_VIDEO_LIB.open === "function") {
+      return global.PM_VIDEO_LIB.open({ module: "shorts" });
+    }
+    if (name === "mistakes" && global.PM_QUIZ && typeof global.PM_QUIZ.openMistakes === "function") {
+      return global.PM_QUIZ.openMistakes();
+    }
+    if (global.PM_APP && typeof global.PM_APP.emit === "function") {
+      global.PM_APP.emit("pm:openModule", { module: name });
     }
   }
-
-  function openCalendar() {
-    if (global.PM_PROFILE && typeof global.PM_PROFILE.openCalendarModal === "function") {
-      global.PM_PROFILE.openCalendarModal();
-    } else {
-      navigateTab("profile");
-      toast("📅 Kalendar va NB nazorati 2.2-qismda ulanadi");
-    }
-  }
-
-  function openGrades() {
-    if (global.PM_PROFILE && typeof global.PM_PROFILE.openGradesModal === "function") {
-      global.PM_PROFILE.openGradesModal();
-    } else {
-      navigateTab("profile");
-      toast("📊 Dinamik baholar nazorati 2.2-qismda ulanadi");
-    }
-  }
-
-  function openAdmin() {
-    document.dispatchEvent(new CustomEvent("pm:openAdmin"));
-    toast("🛡️ Admin paneliga o‘tilmoqda...");
-  }
-
-  function openModule(moduleName) {
-    document.dispatchEvent(new CustomEvent("pm:openModule", { detail: { module: moduleName } }));
-    if (moduleName === "mistakes") navigateTab("topics");
-    else if (moduleName === "terminology" || moduleName === "library") navigateTab("atlas");
-  }
-
-  /* ==================== ISHGA TUSHIRISH ==================== */
 
   function init() {
-    if (homeState.initialized) {
-      render();
-      return;
-    }
     homeState.initialized = true;
     render();
-    fetchCloudNews();
-    fetchCloudRanking();
   }
 
   document.addEventListener("pm:ready", init);
-  document.addEventListener("pm:tabChanged", function (e) {
-    if (e && e.detail && e.detail.tab === "home") {
-      render();
-    }
-  });
-
-  // Agar pm:ready allaqachon o'tib ketgan bo'lsa
-  if (document.readyState === "complete" || document.readyState === "interactive") {
-    setTimeout(function () {
-      if (!homeState.initialized && document.getElementById("view-home")) {
-        init();
-      }
-    }, 150);
-  }
+  document.addEventListener("pm:tabChanged", e => { if (e?.detail?.tab === "home") render(); });
+  document.addEventListener("pm:xpUpdated", render);
 
   global.PM_HOME = {
-    init: init,
-    render: render,
-    refresh: function () { render(); fetchCloudNews(); fetchCloudRanking(); },
-    setNews: setNews,
-    nextNews: nextNews,
-    openNewsDetail: openNewsDetail,
-    switchRank: switchRank,
-    handleProClick: handleProClick,
-    openCalendar: openCalendar,
-    openGrades: openGrades,
-    openAdmin: openAdmin,
-    openModule: openModule,
+    init,
+    render,
+    refresh: render,
+    setNews(listOrIdx) {
+      if (Array.isArray(listOrIdx) && listOrIdx.length) {
+        homeState.news = listOrIdx;
+        homeState.newsIdx = 0;
+      } else if (typeof listOrIdx === "number") {
+        homeState.newsIdx = listOrIdx % homeState.news.length;
+      }
+      renderNewsCardOnly();
+    },
+    nextNews() { homeState.newsIdx = (homeState.newsIdx + 1) % homeState.news.length; renderNewsCardOnly(); },
+    openNewsDetail,
+    switchRank(type) { homeState.rankFilter = type; render(); },
+    handleProClick() {
+      if (global.PM_ADMIN && typeof global.PM_ADMIN.openStudentProModal === "function") global.PM_ADMIN.openStudentProModal();
+      else if (global.PM_PROFILE && typeof global.PM_PROFILE.openProModal === "function") global.PM_PROFILE.openProModal();
+      else navigateTab("profile");
+    },
+    openCalendar() {
+      if (global.PM_PROFILE && typeof global.PM_PROFILE.openCalendarModal === "function") global.PM_PROFILE.openCalendarModal();
+      else navigateTab("profile");
+    },
+    openGrades() {
+      if (global.PM_PROFILE && typeof global.PM_PROFILE.openGradesModal === "function") global.PM_PROFILE.openGradesModal();
+      else navigateTab("profile");
+    },
+    openAdmin() {
+      if (global.PM_ADMIN && typeof global.PM_ADMIN.open === "function") global.PM_ADMIN.open("overview");
+      else toast("🛡️ Admin paneli yuklanmoqda...");
+    },
+    openModule,
     goTab: navigateTab
   };
 })(window);
