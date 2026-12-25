@@ -1,0 +1,771 @@
+/* ==========================================================================
+   PathoMaster v3.0 — Phase 10: RBAC Admin Panel & Management System Styles
+   File path: styles/admin.css
+   Supports Light & Dark themes (CSS Variables) + Mobile / Redmi Pad 2 / Laptop
+   ========================================================================== */
+
+:root {
+  --pma-bg: var(--pm-bg, var(--bg, #F1F5F9));
+  --pma-card: var(--pm-card, var(--card, #FFFFFF));
+  --pma-soft: var(--pm-card-soft, var(--card-soft, #F8FAFC));
+  --pma-text: var(--pm-text, var(--text, #0F172A));
+  --pma-muted: var(--pm-muted, var(--muted, #64748B));
+  --pma-primary: var(--pm-primary, var(--primary, #2563EB));
+  --pma-primary-glow: var(--pm-primary-glow, var(--primary-glow, rgba(37, 99, 235, 0.22)));
+  --pma-accent: var(--pm-accent, var(--accent, #7C3AED));
+  --pma-cyan: var(--pm-cyan, var(--cyan, #06B6D4));
+  --pma-emerald: var(--pm-emerald, var(--emerald, #10B981));
+  --pma-gold: var(--pm-gold, var(--gold, #F59E0B));
+  --pma-danger: var(--pm-danger, var(--danger, #EF4444));
+  --pma-border: var(--pm-border, var(--border, #E2E8F0));
+  --pma-glass: var(--pm-glass, var(--glass, rgba(255, 255, 255, 0.92)));
+  --pma-shadow: var(--pm-shadow, var(--shadow, 0 12px 32px rgba(15, 23, 42, 0.08)));
+  --pma-radius: 20px;
+  --pma-radius-sm: 13px;
+}
+
+body.dark,
+[data-theme="dark"] {
+  --pma-bg: var(--pm-bg, var(--bg, #090D16));
+  --pma-card: var(--pm-card, var(--card, #111827));
+  --pma-soft: var(--pm-card-soft, var(--card-soft, #1E293B));
+  --pma-text: var(--pm-text, var(--text, #F8FAFC));
+  --pma-muted: var(--pm-muted, var(--muted, #94A3B8));
+  --pma-border: var(--pm-border, var(--border, #1E293B));
+  --pma-glass: var(--pm-glass, var(--glass, rgba(17, 24, 39, 0.94)));
+  --pma-shadow: var(--pm-shadow, var(--shadow, 0 16px 40px rgba(0, 0, 0, 0.45)));
+}
+
+/* ==================== FULLSCREEN ADMIN OVERLAY SHELL ==================== */
+.pma-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 920;
+  background: var(--pma-bg);
+  color: var(--pma-text);
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  font-family: inherit;
+  animation: pmaFadeIn 0.22s ease;
+}
+.pma-overlay.open {
+  display: flex;
+}
+@keyframes pmaFadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Top Header Bar */
+.pma-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--pma-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--pma-border);
+  flex-shrink: 0;
+  z-index: 10;
+}
+.pma-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.pma-header-title {
+  min-width: 0;
+}
+.pma-header-title h2 {
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pma-header-title span {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--pma-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pma-header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Main Responsive Body (Mobile stacked, Tablet/Laptop Sidebar + Content) */
+.pma-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Navigation Sidebar / Mobile Pill Rail */
+.pma-nav {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 10px 14px;
+  background: var(--pma-card);
+  border-bottom: 1px solid var(--pma-border);
+  flex-shrink: 0;
+  scrollbar-width: none;
+}
+.pma-nav::-webkit-scrollbar { display: none; }
+
+.pma-nav-group-label {
+  display: none;
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--pma-muted);
+  padding: 12px 10px 4px;
+}
+
+.pma-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 13px;
+  border-radius: 13px;
+  border: 1.5px solid var(--pma-border);
+  background: var(--pma-soft);
+  color: var(--pma-text);
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  flex-shrink: 0;
+}
+.pma-nav-btn:hover {
+  border-color: var(--pma-primary);
+}
+.pma-nav-btn.active {
+  background: linear-gradient(135deg, var(--pma-primary), var(--pma-accent));
+  color: #FFFFFF;
+  border-color: transparent;
+  box-shadow: 0 6px 16px var(--pma-primary-glow);
+}
+.pma-nav-ico {
+  font-size: 15px;
+  line-height: 1;
+}
+.pma-nav-badge {
+  font-size: 10px;
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: 99px;
+  background: var(--pma-danger);
+  color: #FFFFFF;
+  margin-left: auto;
+}
+.pma-nav-btn.active .pma-nav-badge {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+/* Main Workspace Canvas */
+.pma-main {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 14px calc(32px + env(safe-area-inset-bottom, 0px));
+  -webkit-overflow-scrolling: touch;
+}
+.pma-container {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+/* Tablet (Redmi Pad 2) & Laptop Sidebar Mode */
+@media (min-width: 820px) {
+  .pma-header {
+    padding: 14px 24px;
+  }
+  .pma-header-title h2 {
+    font-size: 18px;
+  }
+  .pma-body {
+    flex-direction: row;
+  }
+  .pma-nav {
+    width: 242px;
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 14px 12px 24px;
+    border-bottom: none;
+    border-right: 1px solid var(--pma-border);
+    gap: 5px;
+  }
+  .pma-nav-group-label {
+    display: block;
+  }
+  .pma-nav-btn {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 10px 12px;
+    border-color: transparent;
+    background: transparent;
+  }
+  .pma-nav-btn:hover {
+    background: var(--pma-soft);
+    border-color: var(--pma-border);
+  }
+  .pma-main {
+    padding: 22px 26px 40px;
+  }
+}
+
+@media (min-width: 1180px) {
+  .pma-nav {
+    width: 268px;
+  }
+}
+
+/* ==================== ROLE BADGES & STATUS PILLS ==================== */
+.pma-role-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 900;
+  color: #FFFFFF;
+  white-space: nowrap;
+}
+.pma-role-super_admin      { background: linear-gradient(135deg, #0F172A, #2563EB); }
+.pma-role-dept_head        { background: linear-gradient(135deg, #059669, #0D9488); }
+.pma-role-supervisor_admin { background: linear-gradient(135deg, #D97706, #EA580C); }
+.pma-role-enhanced_admin   { background: linear-gradient(135deg, #7C3AED, #EC4899); }
+.pma-role-teacher          { background: linear-gradient(135deg, #2563EB, #06B6D4); }
+.pma-role-student          { background: var(--pma-soft); color: var(--pma-muted); border: 1px solid var(--pma-border); }
+
+.pma-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.pma-status.pending  { background: rgba(245, 158, 11, 0.15); color: #D97706; }
+.pma-status.approved,
+.pma-status.active   { background: rgba(16, 185, 129, 0.14); color: var(--pma-emerald); }
+.pma-status.rejected,
+.pma-status.blocked  { background: rgba(239, 68, 68, 0.14); color: var(--pma-danger); }
+.pma-status.info     { background: rgba(37, 99, 235, 0.13); color: var(--pma-primary); }
+.pma-status.pro      { background: linear-gradient(135deg, #F59E0B, #D97706); color: #FFFFFF; }
+body.dark .pma-status.pending { color: var(--pma-gold); }
+
+/* ==================== CARDS, HERO & GRIDS ==================== */
+.pma-hero {
+  border-radius: 24px;
+  padding: 18px 20px;
+  color: #FFFFFF;
+  background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 55%, #6D28D9 100%);
+  box-shadow: 0 14px 30px rgba(37, 99, 235, 0.22);
+  margin-bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+.pma-hero h3 {
+  font-size: 18px;
+  font-weight: 900;
+  margin-bottom: 4px;
+}
+.pma-hero p {
+  font-size: 12.5px;
+  opacity: 0.9;
+  line-height: 1.45;
+  max-width: 620px;
+}
+
+.pma-card {
+  background: var(--pma-card);
+  border: 1px solid var(--pma-border);
+  border-radius: var(--pma-radius);
+  padding: 16px;
+  box-shadow: var(--pma-shadow);
+  margin-bottom: 14px;
+}
+.pma-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.pma-card-head h3,
+.pma-card-head h4 {
+  font-size: 15px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.pma-card-sub {
+  font-size: 12px;
+  color: var(--pma-muted);
+  margin-top: 2px;
+}
+
+/* KPI Grid */
+.pma-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+@media (min-width: 680px) {
+  .pma-kpi-grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (min-width: 1060px) {
+  .pma-kpi-grid { grid-template-columns: repeat(4, 1fr); }
+}
+
+.pma-kpi {
+  background: var(--pma-card);
+  border: 1px solid var(--pma-border);
+  border-radius: 18px;
+  padding: 14px;
+  box-shadow: var(--pma-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.2s ease;
+}
+.pma-kpi:hover {
+  transform: translateY(-2px);
+  border-color: var(--pma-primary);
+}
+.pma-kpi-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.pma-kpi-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+.pma-kpi-val {
+  font-size: 23px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+.pma-kpi-lbl {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--pma-muted);
+}
+
+/* Generic Responsive Grids */
+.pma-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+.pma-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+@media (min-width: 640px) {
+  .pma-grid-2 { grid-template-columns: repeat(2, 1fr); }
+  .pma-grid-3 { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1024px) {
+  .pma-grid-3 { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* ==================== BUTTONS & INPUTS ==================== */
+.pma-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: 13px;
+  border: 1.5px solid var(--pma-border);
+  background: var(--pma-card);
+  color: var(--pma-text);
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.14s ease, opacity 0.16s ease, border-color 0.16s ease;
+  white-space: nowrap;
+}
+.pma-btn:active { transform: scale(0.97); }
+.pma-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.pma-btn.sm { padding: 6px 10px; font-size: 11.5px; border-radius: 10px; }
+.pma-btn.block { width: 100%; }
+
+.pma-btn.primary {
+  background: linear-gradient(135deg, var(--pma-primary), var(--pma-accent));
+  color: #FFFFFF;
+  border-color: transparent;
+  box-shadow: 0 8px 18px var(--pma-primary-glow);
+}
+.pma-btn.success {
+  background: linear-gradient(135deg, #059669, #10B981);
+  color: #FFFFFF;
+  border-color: transparent;
+}
+.pma-btn.danger {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: var(--pma-danger);
+}
+.pma-btn.gold {
+  background: linear-gradient(135deg, #F59E0B, #D97706);
+  color: #FFFFFF;
+  border-color: transparent;
+}
+.pma-btn.ghost {
+  background: var(--pma-soft);
+}
+
+.pma-field {
+  margin-bottom: 12px;
+}
+.pma-field label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--pma-muted);
+  margin-bottom: 5px;
+}
+.pma-input,
+.pma-select,
+.pma-textarea {
+  width: 100%;
+  padding: 10px 13px;
+  border-radius: 13px;
+  border: 1.5px solid var(--pma-border);
+  background: var(--pma-soft);
+  color: var(--pma-text);
+  font-size: 13px;
+  font-weight: 600;
+  outline: none;
+  font-family: inherit;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+.pma-input:focus,
+.pma-select:focus,
+.pma-textarea:focus {
+  border-color: var(--pma-primary);
+  background: var(--pma-card);
+}
+.pma-textarea {
+  resize: vertical;
+  min-height: 76px;
+}
+
+.pma-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.pma-toolbar .pma-input {
+  flex: 1;
+  min-width: 180px;
+}
+
+/* ==================== TABLES & LIST ITEMS ==================== */
+.pma-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 14px;
+  border: 1px solid var(--pma-border);
+}
+.pma-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  min-width: 540px;
+}
+.pma-table th {
+  text-align: left;
+  padding: 10px 12px;
+  background: var(--pma-soft);
+  color: var(--pma-muted);
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  border-bottom: 1px solid var(--pma-border);
+}
+.pma-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--pma-border);
+  vertical-align: middle;
+}
+.pma-table tr:last-child td {
+  border-bottom: none;
+}
+
+.pma-list-item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 15px;
+  background: var(--pma-soft);
+  border: 1px solid var(--pma-border);
+  margin-bottom: 9px;
+}
+.pma-list-item:last-child { margin-bottom: 0; }
+.pma-list-meta {
+  flex: 1;
+  min-width: 200px;
+}
+.pma-list-meta b {
+  font-size: 13.5px;
+  font-weight: 800;
+  display: block;
+}
+.pma-list-meta small {
+  font-size: 11.5px;
+  color: var(--pma-muted);
+  display: block;
+  margin-top: 2px;
+  line-height: 1.4;
+}
+.pma-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+/* ==================== PERMISSION MATRIX & SWITCHES ==================== */
+.pma-perm-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+@media (min-width: 640px) {
+  .pma-perm-grid { grid-template-columns: repeat(2, 1fr); }
+}
+.pma-perm-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  background: var(--pma-soft);
+  border: 1px solid var(--pma-border);
+  cursor: pointer;
+}
+.pma-perm-item input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--pma-primary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* ==================== CABANI-STYLE PRO PAYMENT CARDS ==================== */
+.pma-pay-card-box {
+  background: linear-gradient(135deg, #0F172A 0%, #1D4ED8 60%, #7C3AED 100%);
+  color: #FFFFFF;
+  border-radius: 20px;
+  padding: 18px;
+  margin-bottom: 14px;
+  position: relative;
+  overflow: hidden;
+}
+.pma-pay-card-num {
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  margin: 10px 0 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.pma-receipt-thumb {
+  width: 100%;
+  max-height: 220px;
+  object-fit: contain;
+  border-radius: 14px;
+  border: 1px solid var(--pma-border);
+  background: var(--pma-soft);
+  margin-top: 8px;
+}
+
+/* ==================== GRADING WEIGHT BAR ==================== */
+.pma-weight-bar {
+  height: 10px;
+  border-radius: 99px;
+  background: var(--pma-soft);
+  border: 1px solid var(--pma-border);
+  overflow: hidden;
+  display: flex;
+  margin: 8px 0;
+}
+.pma-weight-seg {
+  height: 100%;
+  transition: width 0.25s ease;
+}
+
+/* ==================== ADMIN MODALS & EMPTY STATE ==================== */
+.pma-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 960;
+  background: rgba(9, 13, 22, 0.64);
+  backdrop-filter: blur(5px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+.pma-modal-backdrop.open {
+  display: flex;
+}
+.pma-modal {
+  width: 100%;
+  max-width: 560px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--pma-card);
+  color: var(--pma-text);
+  border: 1px solid var(--pma-border);
+  border-radius: 24px;
+  padding: 18px 20px;
+  box-shadow: 0 24px 55px rgba(0, 0, 0, 0.35);
+}
+.pma-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--pma-border);
+}
+.pma-modal-head h3 {
+  font-size: 16px;
+  font-weight: 900;
+}
+.pma-close-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--pma-border);
+  background: var(--pma-soft);
+  color: var(--pma-text);
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.pma-empty {
+  text-align: center;
+  padding: 28px 16px;
+  color: var(--pma-muted);
+  font-size: 13px;
+  border: 1.5px dashed var(--pma-border);
+  border-radius: 16px;
+  background: var(--pma-soft);
+}
+
+.pma-toast {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 999;
+  background: #0F172A;
+  color: #FFFFFF;
+  padding: 10px 18px;
+  border-radius: 14px;
+  font-size: 12.5px;
+  font-weight: 800;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+  display: none;
+  max-width: 92vw;
+  text-align: center;
+}
+
+/* Role Preview Switcher Pill (Super Admin / Demo Testing) */
+.pma-role-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+.pma-role-sw-btn {
+  padding: 5px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(15, 23, 42, 0.35);
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.pma-role-sw-btn.active {
+  background: #FFFFFF;
+  color: #0F172A;
+  border-color: #FFFFFF;
+}
+
+/* Quick Profile Entry Card injected by PM_ADMIN */
+.pma-entry-card {
+  background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 60%, #7C3AED 100%);
+  color: #FFFFFF;
+  border-radius: 20px;
+  padding: 15px 16px;
+  margin-bottom: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.25);
+  cursor: pointer;
+}
+.pma-entry-card h4 {
+  font-size: 14.5px;
+  font-weight: 900;
+  margin-bottom: 2px;
+}
+.pma-entry-card p {
+  font-size: 11.5px;
+  opacity: 0.9;
+}

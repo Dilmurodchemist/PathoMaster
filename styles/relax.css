@@ -1,0 +1,866 @@
+/**
+ * PathoMaster v3.0 — 8.3-qism: Takomillashtirilgan Dam olish (Wellness & Chalg'ish) stillari
+ * Fayl: styles/relax.css
+ * Yorug' va tungi mavzularga (CSS variables), telefon va Redmi Pad 2 planshetlarga to'liq mos.
+ */
+
+/* ==================== ASOSIY TO'LIQ EKRANLI OYNA ==================== */
+.pm-rx-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 940;
+  display: none;
+  flex-direction: column;
+  color: #F8FAFC;
+  background: var(--rx-bg, linear-gradient(155deg, #0B2220 0%, #134E4A 48%, #0F172A 100%));
+  background-size: cover;
+  background-position: center;
+  overflow: hidden;
+  transition: background 0.6s ease;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.pm-rx-overlay.open {
+  display: flex;
+  animation: pmRxFadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes pmRxFadeIn {
+  from { opacity: 0; transform: scale(1.02); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Fon ustidagi mayin qoraytirish va ambient nurlar */
+.pm-rx-backdrop-veil {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 20% 15%, rgba(56, 189, 248, 0.14), transparent 55%),
+              radial-gradient(circle at 80% 85%, rgba(167, 139, 250, 0.16), transparent 55%),
+              rgba(6, 12, 22, 0.38);
+  backdrop-filter: blur(2px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.pm-rx-inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+/* ==================== YUQORI PANEL ==================== */
+.pm-rx-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 12px;
+  flex-shrink: 0;
+}
+
+.pm-rx-hgroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pm-rx-title-wrap {
+  text-align: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.pm-rx-title-wrap h2 {
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: -0.2px;
+  color: #FFFFFF;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pm-rx-title-wrap span {
+  font-size: 11px;
+  color: rgba(248, 250, 252, 0.74);
+  font-weight: 600;
+  display: block;
+}
+
+.pm-rx-glass-btn {
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
+  padding: 8px 13px;
+  border-radius: 14px;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: transform 0.15s, background 0.2s;
+}
+
+.pm-rx-glass-btn:active {
+  transform: scale(0.95);
+}
+
+.pm-rx-glass-btn.active {
+  background: rgba(56, 189, 248, 0.3);
+  border-color: rgba(125, 211, 252, 0.65);
+}
+
+/* ==================== ASOSIY KONTENT (SCROLL) ==================== */
+.pm-rx-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 16px calc(32px + env(safe-area-inset-bottom, 0px));
+}
+
+.pm-rx-body::-webkit-scrollbar { width: 0; }
+
+/* Kayfiyat (Mood) va Tavsiya qatori */
+.pm-rx-mood-bar {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 22px;
+  padding: 13px 14px;
+  margin-bottom: 14px;
+}
+
+.pm-rx-mood-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 9px;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.pm-rx-mood-chips {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+}
+
+.pm-rx-mood-chip {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  padding: 8px 4px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  text-align: center;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  transition: 0.18s;
+}
+
+.pm-rx-mood-chip.selected {
+  background: rgba(52, 211, 153, 0.28);
+  border-color: #6EE7B7;
+  transform: translateY(-1px);
+}
+
+.pm-rx-mood-hint {
+  margin-top: 9px;
+  font-size: 12px;
+  color: #D1FAE5;
+  line-height: 1.4;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Fon tanlash tasmasi */
+.pm-rx-bg-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  margin-bottom: 14px;
+}
+
+.pm-rx-bg-strip::-webkit-scrollbar { height: 0; }
+
+.pm-rx-bg-pill {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pm-rx-bg-pill.active {
+  border-color: #38BDF8;
+  background: rgba(56, 189, 248, 0.26);
+}
+
+.pm-rx-bg-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.8);
+}
+
+/* Kartochkalar panjarasi (Hub) */
+.pm-rx-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 11px;
+  margin-bottom: 14px;
+}
+
+@media (min-width: 640px) {
+  .pm-rx-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.pm-rx-card {
+  position: relative;
+  background: rgba(255, 255, 255, 0.11);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  border-radius: 22px;
+  padding: 15px 14px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 138px;
+  transition: transform 0.16s, background 0.2s, border-color 0.2s;
+}
+
+.pm-rx-card:active {
+  transform: scale(0.97);
+}
+
+.pm-rx-card:hover {
+  background: rgba(255, 255, 255, 0.17);
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+.pm-rx-card.featured {
+  grid-column: span 2;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.26), rgba(56, 189, 248, 0.22));
+  border-color: rgba(110, 231, 183, 0.45);
+}
+
+@media (min-width: 640px) {
+  .pm-rx-card.featured {
+    grid-column: span 2;
+  }
+}
+
+.pm-rx-card.roulette-card {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.3), rgba(236, 72, 153, 0.25));
+  border-color: rgba(244, 114, 182, 0.45);
+}
+
+.pm-rx-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.pm-rx-card-ico {
+  width: 44px;
+  height: 44px;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+}
+
+.pm-rx-time-badge {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 99px;
+  background: rgba(15, 23, 42, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #E2E8F0;
+}
+
+.pm-rx-card h4 {
+  font-size: 14.5px;
+  font-weight: 900;
+  color: #fff;
+  margin-bottom: 4px;
+  line-height: 1.25;
+}
+
+.pm-rx-card p {
+  font-size: 11.5px;
+  color: rgba(248, 250, 252, 0.78);
+  line-height: 1.38;
+}
+
+/* ==================== 3D/SVG O'PKA NAFAS ANIMATSIYASI ==================== */
+.pm-rx-stage-panel {
+  background: rgba(15, 23, 42, 0.36);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  border-radius: 28px;
+  padding: 20px 16px;
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.pm-rx-lung-viewport {
+  position: relative;
+  width: 264px;
+  height: 256px;
+  margin: 6px auto 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pm-rx-lung-aura {
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.32) 0%, rgba(16, 185, 129, 0.12) 55%, transparent 75%);
+  transform: scale(0.82);
+  opacity: 0.55;
+  transition: transform var(--breath-dur, 4s) cubic-bezier(0.42, 0, 0.58, 1),
+              opacity var(--breath-dur, 4s) ease;
+}
+
+.pm-rx-lung-svg {
+  position: relative;
+  z-index: 2;
+  width: 244px;
+  height: 244px;
+  filter: drop-shadow(0 16px 28px rgba(14, 165, 233, 0.35));
+}
+
+.pm-rx-lobe-left,
+.pm-rx-lobe-right {
+  transform-box: fill-box;
+  transition: transform var(--breath-dur, 4s) cubic-bezier(0.42, 0, 0.58, 1),
+              filter var(--breath-dur, 4s) ease;
+}
+
+.pm-rx-lobe-left { transform-origin: 85% 45%; transform: scale(0.88); }
+.pm-rx-lobe-right { transform-origin: 15% 45%; transform: scale(0.88); }
+
+.pm-rx-diaphragm {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform var(--breath-dur, 4s) cubic-bezier(0.42, 0, 0.58, 1);
+}
+
+.pm-rx-alveoli-glow {
+  opacity: 0.22;
+  transition: opacity var(--breath-dur, 4s) ease;
+}
+
+/* Fazalar bo'yicha 3D kengayish/kichrayish */
+.pm-rx-lung-viewport.phase-inhale .pm-rx-lobe-left {
+  transform: scale(1.13) translateX(-4px);
+  filter: brightness(1.16);
+}
+.pm-rx-lung-viewport.phase-inhale .pm-rx-lobe-right {
+  transform: scale(1.13) translateX(4px);
+  filter: brightness(1.16);
+}
+.pm-rx-lung-viewport.phase-inhale .pm-rx-lung-aura {
+  transform: scale(1.24);
+  opacity: 1;
+}
+.pm-rx-lung-viewport.phase-inhale .pm-rx-diaphragm {
+  transform: translateY(10px) scaleY(0.86);
+}
+.pm-rx-lung-viewport.phase-inhale .pm-rx-alveoli-glow {
+  opacity: 0.95;
+}
+
+.pm-rx-lung-viewport.phase-hold .pm-rx-lobe-left {
+  transform: scale(1.15) translateX(-5px);
+  filter: brightness(1.22);
+}
+.pm-rx-lung-viewport.phase-hold .pm-rx-lobe-right {
+  transform: scale(1.15) translateX(5px);
+  filter: brightness(1.22);
+}
+.pm-rx-lung-viewport.phase-hold .pm-rx-lung-aura {
+  transform: scale(1.28);
+  opacity: 0.95;
+}
+.pm-rx-lung-viewport.phase-hold .pm-rx-diaphragm {
+  transform: translateY(10px) scaleY(0.86);
+}
+.pm-rx-lung-viewport.phase-hold .pm-rx-alveoli-glow {
+  opacity: 1;
+}
+
+.pm-rx-lung-viewport.phase-exhale .pm-rx-lobe-left,
+.pm-rx-lung-viewport.phase-rest .pm-rx-lobe-left {
+  transform: scale(0.88);
+  filter: brightness(0.95);
+}
+.pm-rx-lung-viewport.phase-exhale .pm-rx-lobe-right,
+.pm-rx-lung-viewport.phase-rest .pm-rx-lobe-right {
+  transform: scale(0.88);
+  filter: brightness(0.95);
+}
+.pm-rx-lung-viewport.phase-exhale .pm-rx-lung-aura,
+.pm-rx-lung-viewport.phase-rest .pm-rx-lung-aura {
+  transform: scale(0.82);
+  opacity: 0.4;
+}
+.pm-rx-lung-viewport.phase-exhale .pm-rx-diaphragm,
+.pm-rx-lung-viewport.phase-rest .pm-rx-diaphragm {
+  transform: translateY(0) scaleY(1);
+}
+.pm-rx-lung-viewport.phase-exhale .pm-rx-alveoli-glow,
+.pm-rx-lung-viewport.phase-rest .pm-rx-alveoli-glow {
+  opacity: 0.25;
+}
+
+/* Nafas ko'rsatmasi */
+.pm-rx-breath-guide {
+  min-height: 62px;
+  margin-bottom: 12px;
+}
+
+.pm-rx-phase-label {
+  font-size: 22px;
+  font-weight: 900;
+  color: #FFFFFF;
+  letter-spacing: -0.3px;
+}
+
+.pm-rx-phase-sub {
+  font-size: 13px;
+  color: #BAE6FD;
+  margin-top: 3px;
+  font-weight: 700;
+}
+
+.pm-rx-timer-big {
+  font-size: 34px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 1px;
+  margin: 6px 0 12px;
+  color: #FFFFFF;
+}
+
+.pm-rx-preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  margin-bottom: 14px;
+}
+
+.pm-rx-pill-btn {
+  padding: 7px 12px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  color: #F8FAFC;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pm-rx-pill-btn.active {
+  background: linear-gradient(135deg, #0EA5E9, #10B981);
+  border-color: transparent;
+  color: #fff;
+}
+
+.pm-rx-toggle-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.pm-rx-cta-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.pm-rx-primary-btn {
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 16px;
+  border: none;
+  background: linear-gradient(135deg, #10B981, #06B6D4);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(16, 185, 129, 0.35);
+}
+
+.pm-rx-primary-btn:active { transform: scale(0.98); }
+
+.pm-rx-secondary-btn {
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* ==================== KO'Z GIMNASTIKASI (20-20-20) ==================== */
+.pm-rx-eye-arena {
+  position: relative;
+  width: 100%;
+  height: 220px;
+  border-radius: 22px;
+  background: rgba(2, 6, 23, 0.55);
+  border: 1.5px solid rgba(125, 211, 252, 0.25);
+  overflow: hidden;
+  margin: 10px 0 14px;
+}
+
+.pm-rx-eye-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+  background-size: 24px 24px;
+  opacity: 0.45;
+}
+
+.pm-rx-eye-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #FFFFFF, #38BDF8, #0284C7);
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.9), 0 0 48px rgba(16, 185, 129, 0.55);
+  will-change: transform;
+}
+
+/* ==================== MUSIQA VA FON TOVUSHLARI ==================== */
+.pm-rx-sound-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 14px;
+  text-align: left;
+}
+
+.pm-rx-sound-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  cursor: pointer;
+  transition: 0.18s;
+}
+
+.pm-rx-sound-item.playing {
+  background: rgba(16, 185, 129, 0.24);
+  border-color: #6EE7B7;
+}
+
+.pm-rx-sound-left {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.pm-rx-sound-ico {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.pm-rx-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 16px;
+}
+
+.pm-rx-eq i {
+  display: block;
+  width: 3px;
+  background: #6EE7B7;
+  border-radius: 99px;
+  animation: pmRxEq 0.9s ease-in-out infinite;
+}
+
+.pm-rx-eq i:nth-child(2) { animation-delay: 0.2s; }
+.pm-rx-eq i:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes pmRxEq {
+  0%, 100% { height: 4px; }
+  50% { height: 16px; }
+}
+
+.pm-rx-vol-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.1);
+  margin-bottom: 12px;
+}
+
+.pm-rx-vol-box input[type="range"] {
+  flex: 1;
+  accent-color: #34D399;
+}
+
+/* ==================== SUV VA PIYODA / CHIGILYOZDI ==================== */
+.pm-rx-water-cups {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.pm-rx-cup {
+  padding: 12px 6px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.pm-rx-cup.filled {
+  background: rgba(56, 189, 248, 0.3);
+  border-color: #7DD3FC;
+}
+
+.pm-rx-stretch-step {
+  text-align: left;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin-bottom: 9px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+/* ==================== SUZUVCHI FON MUSIQA MINI-PLEYERI ==================== */
+.pm-rx-mini-player {
+  position: fixed;
+  left: 14px;
+  bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  z-index: 880;
+  display: none;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 12px;
+  border-radius: 99px;
+  background: rgba(15, 23, 42, 0.88);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(110, 231, 183, 0.45);
+  color: #F8FAFC;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.pm-rx-mini-player.show {
+  display: inline-flex;
+}
+
+.pm-rx-mini-player button {
+  background: rgba(255, 255, 255, 0.16);
+  border: none;
+  color: #fff;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ==================== KUCHAYTIRILGAN ADMIN TAHRIRLAGICH MODALI ==================== */
+.pm-rx-admin-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 970;
+  background: rgba(2, 6, 23, 0.72);
+  backdrop-filter: blur(6px);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.pm-rx-admin-modal.open {
+  display: flex;
+}
+
+.pm-rx-admin-sheet {
+  width: 100%;
+  max-width: 620px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--card, #FFFFFF);
+  color: var(--text, #0F172A);
+  border-radius: 28px 28px 0 0;
+  padding: 20px 18px calc(24px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border, #E2E8F0);
+}
+
+.pm-rx-admin-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  background: var(--card-soft, #F8FAFC);
+  padding: 4px;
+  border-radius: 14px;
+  border: 1px solid var(--border, #E2E8F0);
+  margin-bottom: 14px;
+}
+
+.pm-rx-atab {
+  padding: 8px 4px;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--muted, #64748B);
+  cursor: pointer;
+}
+
+.pm-rx-atab.active {
+  background: var(--card, #FFFFFF);
+  color: var(--primary, #2563EB);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.pm-rx-aitem {
+  background: var(--card-soft, #F8FAFC);
+  border: 1px solid var(--border, #E2E8F0);
+  border-radius: 15px;
+  padding: 11px 12px;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.pm-rx-aform {
+  background: var(--card-soft, #F8FAFC);
+  border: 1.5px dashed var(--border, #CBD5E1);
+  border-radius: 18px;
+  padding: 13px;
+  margin-top: 12px;
+}
+
+.pm-rx-afield {
+  margin-bottom: 9px;
+}
+
+.pm-rx-afield label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--muted, #64748B);
+  margin-bottom: 4px;
+}
+
+.pm-rx-afield input,
+.pm-rx-afield select,
+.pm-rx-afield textarea {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border, #E2E8F0);
+  background: var(--card, #FFFFFF);
+  color: var(--text, #0F172A);
+  font-size: 13px;
+  font-weight: 600;
+  outline: none;
+  font-family: inherit;
+}
+
+.pm-rx-abtn {
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border, #E2E8F0);
+  background: var(--card, #FFFFFF);
+  color: var(--text, #0F172A);
+  font-size: 11.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pm-rx-abtn.danger {
+  color: var(--danger, #EF4444);
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+.pm-rx-abtn.primary {
+  background: linear-gradient(135deg, var(--primary, #2563EB), var(--accent, #7C3AED));
+  color: #fff;
+  border: none;
+}
